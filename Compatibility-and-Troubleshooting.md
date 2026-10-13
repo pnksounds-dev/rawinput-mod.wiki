@@ -4,13 +4,15 @@
 
 | Requirement       | Version   |
 |-------------------|-----------|
-| Minecraft         | 26.3 or newer |
+| Minecraft         | 26.3 only |
 | Fabric Loader     | 0.19.0 or newer |
-| Java              | 21 or newer |
+| Java              | 25 or newer |
 | Fabric API        | Not required |
 | Environment       | Client only |
 
 Designed to work alongside Ixeris, Controlify, Mouse Tweaks and Fabulously Optimized. The mod only sets SDL hints and a relative-mouse transform, so it should combine safely with other input mods.
+
+**Platform:** tested on Windows only. Linux (including Wayland) is untested — SDL3 relative mouse mode differs there and the transform may behave differently.
 
 ## How the mod works
 
@@ -18,7 +20,7 @@ Minecraft 26.3 always uses SDL relative mouse mode in-game. Vanilla 26.3 is alre
 
 1. Pins the SDL scaling hints `SDL_MOUSE_RELATIVE_SYSTEM_SCALE` and `SDL_MOUSE_RELATIVE_SPEED_SCALE` to their unscaled defaults.
 2. Installs an identity `SDL_SetRelativeMouseTransform`, so camera deltas are passed through unchanged.
-3. Re-applies these settings before every mouse grab, in case SDL was not ready at startup.
+3. Re-applies these settings before every mouse grab (and after every release for deferred changes), in case SDL was not ready at startup or another mod touched the hints.
 
 ## Troubleshooting
 
@@ -31,17 +33,21 @@ Other mouse utilities can interfere with SDL relative mode. Close them and test 
 
 ### I want the old "raw input off" behaviour
 
-Set `"rawInput": false` in `config/rawinput.json` and restart the game. See [[Configuration]].
+Use the in-game toggle and set it to **Game**, or set `"rawInput": false` in `config/rawinput.json` and restart. See [[Configuration]].
+
+### The toggle is missing from Mouse Settings
+
+Mixin application is lazy. As of 1.0.3 the mod force-loads the screen at startup and logs `[RawInput] Self-check failed` if the injection failed — check `logs/latest.log` and include it in a bug report. This can also happen if another mod injects a conflicting mixin into the same screen.
 
 ### The mod does not appear in the mod list
 
-- Check that you are on Minecraft 26.3 or newer.
+- Check that you are on Minecraft 26.3.
 - Check that Fabric Loader is 0.19.0 or newer.
 - Check that the jar is in the `mods` folder, not a subfolder.
 
 ### The log shows "SDL_SetRelativeMouseTransform failed"
 
-SDL was not ready when the mod tried to install the transform. The mod retries before every mouse grab, so the message can appear once and then go away. If it keeps appearing, please open an issue with your `logs/latest.log`.
+SDL was not ready when the mod tried to install the transform. The mod retries before every mouse grab and after every release, so the message can appear once and then go away. If it keeps appearing, please open an issue with your `logs/latest.log`.
 
 ## Reporting a problem
 
