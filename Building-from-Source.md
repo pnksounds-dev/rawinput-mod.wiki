@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- **JDK 25** — Minecraft 26.3 and Mod Menu 21 both target Java 25. The build uses `release = 25`.
+- **JDK 25** — Minecraft 26.3 targets Java 25. All builds compile with `release = 25`.
 - Git (to clone the repository)
 
 ## Steps
@@ -10,33 +10,41 @@
 ```bash
 git clone https://github.com/pnksounds-dev/rawinput-mod.git
 cd rawinput-mod
-./gradlew build
+./gradlew build        # Fabric jar
+cd forge    && ./gradlew build
+cd neoforge && ./gradlew build
+cd quilt    && ./gradlew build
 ```
 
-On Windows, use `gradlew.bat build`.
+On Windows, use `gradlew.bat build`. `forge/`, `neoforge/` and `quilt/` are **standalone** Gradle builds — run them from their own directories.
 
-The jar is written to `build/libs/rawinput-<version>.jar` and also copied into `version history/` by the `copyToVersionHistory` task.
+Each build writes its jar to `<dir>/build/libs/` and copies it into `version history/` via the `copyToVersionHistory` task:
 
-**Version bump required:** `copyToVersionHistory` fails the build if `version history/rawinput-<version>.jar` already exists, so bump `mod_version` in `gradle.properties` before each release rebuild.
+| Loader | Jar |
+|--------|-----|
+| Fabric | `rawinput-<version>.jar` |
+| NeoForge | `rawinput-<version>-neoforge.jar` |
+| Forge | `rawinput-<version>-forge.jar` |
+| Quilt | `rawinput-<version>-quilt.jar` |
+
+**Version bump required:** `copyToVersionHistory` fails the build if the versioned jar already exists in `version history/`, so bump `mod_version` in **each** build's `gradle.properties` (root, `forge/`, `neoforge/`, `quilt/`) before a release rebuild.
 
 ## Project layout
 
 | Path | Purpose |
 |------|---------|
-| `build.gradle` | Build script (Fabric Loom 1.17.21, unobfuscated Minecraft 26.x), version-history copy guard |
-| `gradle.properties` | `minecraft_version`, `loader_version`, `modmenu_version`, `mod_version` |
-| `src/main/java/com/rawinput/RawInputMod.java` | Client entrypoint, config load/save (+ corrupt-config backup), SDL hint/transform setup, startup mixin self-check |
-| `src/main/java/com/rawinput/mixin/InputConstantsMixin.java` | Re-applies settings at `grabMouse` and retries pending applies at `releaseMouse` |
-| `src/main/java/com/rawinput/mixin/MouseSettingsScreenMixin.java` | Adds the toggle row to the vanilla Mouse Settings screen |
-| `src/main/java/com/rawinput/mixin/OptionsSubScreenAccessor.java` | Accessor for the `list` field declared on `OptionsSubScreen` |
-| `src/main/java/com/rawinput/gui/RawInputOptions.java` | Shared "pnks raw input" category + Raw/Game toggle used by both screens |
-| `src/main/java/com/rawinput/gui/RawInputScreen.java` | Mod Menu config screen |
-| `src/main/java/com/rawinput/compat/ModMenuIntegration.java` | Mod Menu `modmenu` entrypoint (compile-only dependency) |
-| `src/main/resources/fabric.mod.json` | Mod metadata, icon and version requirements |
-| `docs/RAWINPUT.md` | Full technical notes |
+| `common/` | Loader-agnostic code: `RawInputCore` (config, SDL hints/transform, self-check), `gui/` (options + screen), `mixin/` (all three mixins), `rawinput.mixins.json`, `assets/` |
+| `src/` | Fabric bootstrap only: `RawInputMod` (`ClientModInitializer` → `RawInputCore.init`) and `compat/ModMenuIntegration`; `fabric.mod.json` |
+| `forge/` | ForgeGradle 7 build; `RawInputForge` (`@Mod`, `clientSideOnly` mods.toml, `MixinConfigs` manifest attribute, `ConfigScreenFactory` for the mods-list Config button) |
+| `neoforge/` | ModDevGradle 2 build; `RawInputNeoForge` (`@Mod(dist=CLIENT)`, `[[mixins]]` in `neoforge.mods.toml`, `IConfigScreenFactory`) |
+| `quilt/` | fabric-loom build producing a `quilt.mod.json` jar; reuses the Fabric entrypoint via Quilt Loader's built-in Fabric compatibility layer |
+
+The loader builds share `common/` through `sourceSets` `srcDir` entries. They cannot be Gradle subprojects of one build because Fabric Loom, ForgeGradle and ModDevGradle cannot share a plugin classpath.
 
 ## Notes on the build
 
-- Minecraft 26.x ships unobfuscated, so there is no `mappings` block and dependencies use `implementation` rather than `modImplementation`.
+- Minecraft 26.x ships unobfuscated, so the Loom builds have no `mappings` block and use `implementation` rather than `modImplementation`.
 - The legacy `fabric-loom-remap` plugin is for Minecraft 1.21.11 and older. Do not use it for 26.3.
+- The Quilt jar intentionally uses fabric-loom, not quilt-loom: quilt-loom requires a `mappings` dependency and no Quilt mappings exist for 26.x.
+- The Forge build has no mixin annotation processor — an unobfuscated game has no searge/notch mappings for it to validate against.
 - The mod icon must be a **square** PNG (`assets/rawinput/icon.png`) or Mod Menu rejects it.

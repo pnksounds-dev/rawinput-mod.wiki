@@ -1,6 +1,6 @@
 # Raw Input
 
-Raw Input is a client-side Fabric mod for **Minecraft 26.3** that restores raw, unaccelerated mouse input after Mojang removed the *Raw Input* setting in the SDL3 input backend.
+Raw Input is a client-side mod for **Minecraft 26.3** that restores raw, unaccelerated mouse input after Mojang removed the *Raw Input* setting in the SDL3 input backend. Available for **Fabric**, **NeoForge**, **Forge** and **Quilt**.
 
 ## Quick links
 
@@ -20,9 +20,21 @@ Since Minecraft 26.3, the game uses SDL3 for input and always turns the camera f
 ## Where to toggle it
 
 - **Options → Controls → Mouse Settings…** — a **pnks raw input** section with a **Raw Input** toggle (Raw / Game).
-- **Mod Menu → Raw Input → Config** — the same toggle, if Mod Menu is installed.
+- **Mod Menu → Raw Input → Config** — the same toggle, if Mod Menu is installed (Fabric/Quilt).
+- **Mods list → Raw Input → Config** — on NeoForge and Forge, the same screen opens from the mod's Config button.
 
 The setting applies immediately and is saved to `config/rawinput.json`.
+
+## Downloads
+
+Each release ships one jar per loader:
+
+| Loader | Jar |
+|--------|-----|
+| Fabric | `rawinput-<version>.jar` |
+| NeoForge | `rawinput-<version>-neoforge.jar` |
+| Forge | `rawinput-<version>-forge.jar` |
+| Quilt | `rawinput-<version>-quilt.jar` |
 
 ## Source
 

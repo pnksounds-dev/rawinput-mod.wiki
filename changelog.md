@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-10-19
+
+- Multi-loader release: in addition to Fabric, the mod now builds for **NeoForge**, **Forge** and **Quilt**, all targeting Minecraft 26.3.
+- Jars are tagged by loader: `rawinput-1.1.0.jar` (Fabric), `rawinput-1.1.0-neoforge.jar`, `rawinput-1.1.0-forge.jar`, `rawinput-1.1.0-quilt.jar`.
+- NeoForge/Forge: the mods-list **Config** button opens the same Raw Input screen Mod Menu users get on Fabric/Quilt.
+- Internal: loader-agnostic code moved to `common/`; each loader is a standalone Gradle build sharing it. No behaviour change on any loader — same toggle, same `config/rawinput.json`.
+- Note: NeoForge/Forge/Quilt builds are compile-verified but not play-tested; Quilt is experimental (no official Quilt mappings for 26.x).
+
 ## 1.0.4 - 2026-10-13
 
 - Fixed the mod icon not displaying: Mod Menu requires a square image, so the icon was cropped and resized to 256×256.
