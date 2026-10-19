@@ -10,7 +10,7 @@
 
 | Loader | Minimum version | Jar |
 |--------|-----------------|-----|
-| Fabric Loader | 0.19.0 | `rawinput-<version>.jar` |
+| Fabric Loader | 0.19.0 | `rawinput-<version>-fabric.jar` |
 | NeoForge | 26.3.0 | `rawinput-<version>-neoforge.jar` |
 | Forge | 66 | `rawinput-<version>-forge.jar` |
 | Quilt Loader | 0.30.0 | `rawinput-<version>-quilt.jar` |

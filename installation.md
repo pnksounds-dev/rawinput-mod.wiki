@@ -19,7 +19,7 @@
 
    | Loader | Jar |
    |--------|-----|
-   | Fabric | `rawinput-<version>.jar` |
+   | Fabric | `rawinput-<version>-fabric.jar` |
    | NeoForge | `rawinput-<version>-neoforge.jar` |
    | Forge | `rawinput-<version>-forge.jar` |
    | Quilt | `rawinput-<version>-quilt.jar` |
